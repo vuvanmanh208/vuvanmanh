@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xin lỗi màaaa x(</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #ffe6e6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            transition: background-color 0.5s;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 500px;
+            padding: 20px;
+            position: relative;
+        }
+
+        h1 {
+            color: #d63031;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        p {
+            color: #636e72;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .img-container {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #accept-btn {
+            background-color: #ff7675;
+            color: white;
+            z-index: 10;
+        }
+
+        #accept-btn:hover {
+            background-color: #d63031;
+            transform: scale(1.05);
+        }
+
+        #reject-btn {
+            background-color: #00cec9;
+            color: white;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 id="title">Bn ơi tha lỗi cho tôi nheee 🥺</h1>
+        <p id="subtitle">Hỏng chọn thoát ra là đồng ý lew lew</p>
+
+        <div class="img-container">
+            <img id="cat-img" src="https://i.imgur.com/W2fUe4H.gif" alt="Mèo xin lỗi">
+        </div>
+
+        <div class="btn-group">
+            <button id="accept-btn" onclick="sayYes()">Bạn tha lỗi</button>
+            <button id="reject-btn" onmouseover="dodgeBtn()" onclick="dodgeBtn()">đéoooooo</button>
+        </div>
+    </div>
+
+    <script>
+        const rejectBtn = document.getElementById('reject-btn');
+        const acceptBtn = document.getElementById('accept-btn');
+        const catImg = document.getElementById('cat-img');
+        const title = document.getElementById('title');
+        const subtitle = document.getElementById('subtitle');
+
+        const dialogues = [
+            { text: "Bạn ơi... tôi xin lỗi", img: "https://i.imgur.com/7b79M0t.gif" }, 
+            { text: "Tôi thật sự sai rồi 😭", img: "https://i.imgur.com/Z4vG0eB.gif" }, 
+            { text: "Đừng buồn nữa nha...", img: "https://i.imgur.com/W2fUe4H.gif" }, 
+            { text: "Cho tôi xin lỗi mà :(", img: "https://i.imgur.com/KzMby5E.gif" }, 
+            { text: "Tôi biết lỗi rồi 💔", img: "https://i.imgur.com/7b79M0t.gif" },
+            { text: "Không cố ý đâu bạn...", img: "https://i.imgur.com/Z4vG0eB.gif" }
+        ];
+
+        let clickCount = 0;
+        let acceptScale = 1; 
+
+        function dodgeBtn() {
+            const windowWidth = window.innerWidth - rejectBtn.offsetWidth - 20;
+            const windowHeight = window.innerHeight - rejectBtn.offsetHeight - 20;
+
+            const randomX = Math.floor(Math.random() * windowWidth);
+            const randomY = Math.floor(Math.random() * windowHeight);
+
+            rejectBtn.style.position = 'fixed';
+            rejectBtn.style.left = randomX + 'px';
+            rejectBtn.style.top = randomY + 'px';
+
+            const currentDialogue = dialogues[clickCount % dialogues.length];
+            rejectBtn.innerText = currentDialogue.text;
+            catImg.src = currentDialogue.img; 
+
+            clickCount++;
+            acceptScale += 0.4; 
+            acceptBtn.style.transform = `scale(${acceptScale})`;
+
+            title.innerText = "Sao em lại bấm vào đó... 😢";
+            subtitle.innerText = "Bấm nút đỏ bên cạnh kìa!";
+        }
+
+        function sayYes() {
+            document.body.style.backgroundColor = "#fffae6";
+            title.innerText = "Cảm ơn bn đã tha lỗi cho tui nhéeee 🥰";
+            subtitle.innerText = "chụt chụt 😘❤️";
+            catImg.src = "https://i.imgur.com/vEr9gA7.gif"; 
+            
+            rejectBtn.style.display = 'none';
+            acceptBtn.style.transform = 'scale(1)';
+            acceptBtn.innerText = "Tha r đó nha! ❤️";
+            acceptBtn.onclick = null; 
+        }
+    </script>
+</body>
+</html>
