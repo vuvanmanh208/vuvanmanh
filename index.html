@@ -24,16 +24,29 @@
 
         .container {
             text-align: center;
-            max-width: 500px;
+            max-width: 600px;
             padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
             position: relative;
+        }
+
+        /* Khung chứa các phần tử bên trên để dễ ẩn đi */
+        .content-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.3s ease;
         }
 
         h1 {
             color: #d63031;
             font-size: 2.5rem;
             margin-bottom: 10px;
-            transition: all 0.3s;
         }
 
         p {
@@ -45,7 +58,7 @@
         .img-container {
             width: 250px;
             height: 250px;
-            margin: 0 auto 30px;
+            margin-bottom: 30px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -56,7 +69,6 @@
             max-height: 100%;
             border-radius: 15px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-            transition: all 0.3s;
         }
 
         .btn-group {
@@ -64,7 +76,7 @@
             justify-content: center;
             align-items: center;
             gap: 20px;
-            min-height: 100px;
+            width: 100%;
         }
 
         button {
@@ -74,96 +86,110 @@
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: all 0.2s ease;
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
         }
 
+        /* NÚT THA LỖI (MÀU ĐỎ) */
         #accept-btn {
             background-color: #ff7675;
             color: white;
-            z-index: 10;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            z-index: 999; /* Luôn nằm trên cùng */
         }
 
         #accept-btn:hover {
             background-color: #d63031;
-            transform: scale(1.05);
         }
 
+        /* NÚT TỪ CHỐI (MÀU XANH) */
         #reject-btn {
             background-color: #00cec9;
             color: white;
-            position: relative;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Khi lớp này được thêm vào, nút đỏ sẽ tràn màn hình */
+        .fullscreen-btn {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0px !important;
+            font-size: 3.5rem !important; /* Chữ to lên tương ứng */
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            box-shadow: none !important;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1 id="title">Bn ơi tha lỗi cho tôi nheee 🥺</h1>
-        <p id="subtitle">Hỏng chọn thoát ra là đồng ý lew lew</p>
+        <div id="main-content" class="content-box">
+            <h1>Em ơi tha lỗi cho anh nheee 🥺</h1>
+            <p>hỏng chọn thoát ra là đồng ý lew lew</p>
 
-        <div class="img-container">
-            <img id="cat-img" src="https://i.imgur.com/W2fUe4H.gif" alt="Mèo xin lỗi">
+            <div class="img-container">
+                <img id="cat-img" src="https://i.imgur.com/W2fUe4H.gif" alt="Mèo xin lỗi">
+            </div>
         </div>
 
         <div class="btn-group">
-            <button id="accept-btn" onclick="sayYes()">Bạn tha lỗi</button>
-            <button id="reject-btn" onmouseover="dodgeBtn()" onclick="dodgeBtn()">đéoooooo</button>
+            <button id="accept-btn" onclick="sayYes()">Em tha lỗi</button>
+            <button id="reject-btn" onmouseover="makeRedBtnHuge()" onclick="makeRedBtnHuge()">đéoooooo</button>
         </div>
     </div>
 
     <script>
         const rejectBtn = document.getElementById('reject-btn');
         const acceptBtn = document.getElementById('accept-btn');
+        const mainContent = document.getElementById('main-content');
         const catImg = document.getElementById('cat-img');
-        const title = document.getElementById('title');
-        const subtitle = document.getElementById('subtitle');
 
-        const dialogues = [
-            { text: "Bạn ơi... tôi xin lỗi", img: "https://i.imgur.com/7b79M0t.gif" }, 
-            { text: "Tôi thật sự sai rồi 😭", img: "https://i.imgur.com/Z4vG0eB.gif" }, 
-            { text: "Đừng buồn nữa nha...", img: "https://i.imgur.com/W2fUe4H.gif" }, 
-            { text: "Cho tôi xin lỗi mà :(", img: "https://i.imgur.com/KzMby5E.gif" }, 
-            { text: "Tôi biết lỗi rồi 💔", img: "https://i.imgur.com/7b79M0t.gif" },
-            { text: "Không cố ý đâu bạn...", img: "https://i.imgur.com/Z4vG0eB.gif" }
-        ];
+        // Hàm xử lý khi di chuột vào nút Từ Chối
+        function makeRedBtnHuge() {
+            // 1. Ẩn nút từ chối ngay lập tức
+            rejectBtn.style.display = 'none';
 
-        let clickCount = 0;
-        let acceptScale = 1; 
+            // 2. Ẩn luôn cả ảnh mèo và chữ tiêu đề ban đầu đi cho trống màn hình
+            mainContent.style.opacity = '0';
+            setTimeout(() => {
+                mainContent.style.display = 'none';
+            }, 300);
 
-        function dodgeBtn() {
-            const windowWidth = window.innerWidth - rejectBtn.offsetWidth - 20;
-            const windowHeight = window.innerHeight - rejectBtn.offsetHeight - 20;
-
-            const randomX = Math.floor(Math.random() * windowWidth);
-            const randomY = Math.floor(Math.random() * windowHeight);
-
-            rejectBtn.style.position = 'fixed';
-            rejectBtn.style.left = randomX + 'px';
-            rejectBtn.style.top = randomY + 'px';
-
-            const currentDialogue = dialogues[clickCount % dialogues.length];
-            rejectBtn.innerText = currentDialogue.text;
-            catImg.src = currentDialogue.img; 
-
-            clickCount++;
-            acceptScale += 0.4; 
-            acceptBtn.style.transform = `scale(${acceptScale})`;
-
-            title.innerText = "Sao em lại bấm vào đó... 😢";
-            subtitle.innerText = "Bấm nút đỏ bên cạnh kìa!";
+            // 3. Ép nút đỏ phóng to chiếm toàn bộ màn hình
+            acceptBtn.classList.add('fullscreen-btn');
+            acceptBtn.innerText = "BẤM VÀO ĐÂY ĐỂ THA LỖI! ❤️";
         }
 
+        // Hàm xử lý khi bấm nút "Em tha lỗi" (khi đã tràn màn hình)
         function sayYes() {
-            document.body.style.backgroundColor = "#fffae6";
-            title.innerText = "Cảm ơn bn đã tha lỗi cho tui nhéeee 🥰";
-            subtitle.innerText = "chụt chụt 😘❤️";
-            catImg.src = "https://i.imgur.com/vEr9gA7.gif"; 
+            // Xóa bỏ chế độ tràn màn hình để hiện kết quả dễ thương
+            acceptBtn.classList.remove('fullscreen-btn');
             
-            rejectBtn.style.display = 'none';
-            acceptBtn.style.transform = 'scale(1)';
-            acceptBtn.innerText = "Tha r đó nha! ❤️";
-            acceptBtn.onclick = null; 
+            // Hiện lại khung nội dung nhưng đổi thành giao diện chúc mừng
+            mainContent.style.display = 'flex';
+            setTimeout(() => {
+                mainContent.style.opacity = '1';
+            }, 50);
+
+            // Thay đổi chữ và ảnh thành công
+            document.body.style.backgroundColor = "#fffae6";
+            mainContent.innerHTML = `
+                <h1 style="color: #6c5ce7;">Cảm ơn eiu đã tha lỗi cho anh nhéeee 🥰</h1>
+                <p style="font-size: 1.5rem; color: #e84393;">chụt chụt 😘❤️</p>
+                <div class="img-container">
+                    <img src="https://i.imgur.com/vEr9gA7.gif" alt="Mèo hạnh phúc">
+                </div>
+            `;
+            
+            // Cập nhật lại nút đỏ gọn gàng
+            acceptBtn.style.display = 'inline-block';
+            acceptBtn.innerText = "Yêu em nhất! ❤️";
+            acceptBtn.onclick = null; // Vô hiệu hóa click sau khi hoàn thành
         }
     </script>
 </body>
